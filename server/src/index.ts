@@ -17,7 +17,7 @@ const allowedOrigins = (
   .map((o) => o.trim())
   .filter(Boolean)
 
-app.use((helmet as unknown as () => import('express').RequestHandler)())
+app.use(helmet())
 app.use(
   cors({
     origin: (origin, cb) => {
