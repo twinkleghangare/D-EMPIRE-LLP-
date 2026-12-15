@@ -1,0 +1,62 @@
+/* ==========================================================================
+   D EMPIRE LLP — Animation Tokens & Keyframes (PART 02)
+   ========================================================================== */
+
+@keyframes de-beam-flow {
+  0% {
+    stroke-dashoffset: 96;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes de-aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+    opacity: 0.75;
+  }
+}
+
+@keyframes de-border-beam {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes de-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-aurora {
+  animation: de-aurora-drift 14s var(--ease-out-expo) infinite;
+}
+
+.animate-beam-flow {
+  stroke-dasharray: 6 90;
+  animation: de-beam-flow 3.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora,
+  .animate-beam-flow {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,145 @@
+/* ==========================================================================
+   D EMPIRE LLP — Design Tokens (PART 02)
+   Direction: Swiss precision x Agentic AI x Bento architecture x Tactile UI
+   Palette: Dribbble-inspired cool architectural blues + crisp neutrals
+   Theming pattern informed by Mood UI reactive CSS-variable surfaces
+   ========================================================================== */
+
+:root {
+  /* Core Brand & Palette */
+  --de-obsidian: #020307;
+  --de-navy: #244969;
+  --de-steel: #4d6c9d;
+  --de-periwinkle: #7189ba;
+  --de-lavender: #a8b4d6;
+  --de-mist: #d7dcea;
+  --de-slate: #a7abb8;
+  --de-white: #ffffff;
+
+  /* Semantic Light Theme (High-Visibility Day Mode) */
+  --bg-canvas: #f8fafc;
+  --bg-subtle: #eef2f6;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --bg-glass-strong: rgba(255, 255, 255, 0.94);
+  --bg-input: #f1f5f9;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(37, 99, 235, 0.3);
+  --border-glass: rgba(15, 23, 42, 0.1);
+
+  --accent-primary: #1d4ed8;
+  --accent-secondary: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.14);
+
+  /* Isometric Blueprint Light Mode */
+  --bp-top: rgba(219, 234, 254, 0.85);
+  --bp-left: rgba(191, 219, 254, 0.88);
+  --bp-right: rgba(147, 197, 253, 0.72);
+  --bp-top-active: rgba(37, 99, 235, 0.28);
+  --bp-stroke: #2563eb;
+  --bp-stroke-active: #1d4ed8;
+  --bp-grid: rgba(37, 99, 235, 0.14);
+
+  --status-success: #1b7f5c;
+  --status-warning: #b7791f;
+  --status-danger: #c53030;
+
+  /* Typography — Playfair Display + DM Sans Corporate Editorial System */
+  --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-editorial: 'Playfair Display', Georgia, serif;
+  --font-mono: 'DM Sans', system-ui, sans-serif;
+
+  /* Exact Corporate Scale: Hero 64px, Section 42px, Body 17px */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1.0625rem;  /* 17px body */
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.375rem;    /* 22px H4 */
+  --text-3xl: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);      /* 24-28px H3 */
+  --text-4xl: clamp(1.875rem, 1.55rem + 1.25vw, 2.625rem);  /* 30-42px H2 */
+  --text-hero: clamp(2.375rem, 1.65rem + 2.8vw, 4rem);      /* 38-64px H1 */
+
+  /* 8px-Based Spacing & 1240px Max Container */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-24: 6rem;    /* 96px */
+  --container-max: 1240px;
+  --grid-gap: 1.5rem;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Shadows: Glass, Tactile Skeuomorphic & Restrained Neumorphic */
+  --shadow-card: 0 1px 2px rgba(2, 3, 7, 0.04), 0 10px 30px rgba(36, 73, 105, 0.06);
+  --shadow-glass: 0 12px 40px rgba(11, 18, 32, 0.08);
+  --shadow-tactile: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 6px rgba(2, 3, 7, 0.18);
+  --shadow-neu-inset: inset 2px 2px 5px rgba(36, 73, 105, 0.12), inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 280ms;
+  --duration-slow: 520ms;
+
+  color-scheme: light;
+}
+
+/* Dark Theme — Charcoal Gradient (#09090B -> #18181B) + Clean Cobalt & Subtle Warm Accent */
+:root[data-theme='dark'] {
+  --bg-canvas: #09090b;
+  --bg-subtle: #141418;
+  --bg-elevated: linear-gradient(151deg, #1f2026, #0d0d11);
+  --bg-glass: rgba(20, 22, 28, 0.78);
+  --bg-glass-strong: rgba(12, 14, 18, 0.95);
+  --bg-input: #101218;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-on-accent: #ffffff;
+
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(96, 165, 250, 0.36);
+  --border-glass: rgba(255, 255, 255, 0.14);
+
+  --accent-primary: #2563eb;
+  --accent-secondary: #60a5fa;
+  --accent-mauve: #93c5fd;
+  --accent-sunset: #f59e0b;
+  --accent-glow: rgba(59, 130, 246, 0.2);
+
+  /* Isometric Blueprint Dark Mode */
+  --bp-top: rgba(15, 29, 66, 0.78);
+  --bp-left: rgba(10, 20, 48, 0.88);
+  --bp-right: rgba(7, 14, 34, 0.94);
+  --bp-top-active: rgba(37, 99, 235, 0.42);
+  --bp-stroke: rgba(96, 165, 250, 0.75);
+  --bp-stroke-active: #93c5fd;
+  --bp-grid: rgba(96, 165, 250, 0.14);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px rgba(0, 0, 0, 0.65);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 60px rgba(0, 0, 0, 0.75);
+  --shadow-tactile: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 22px rgba(37, 99, 235, 0.34);
+  --shadow-neu-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.7), inset -1px -1px 3px rgba(255, 255, 255, 0.06);
+
+  color-scheme: dark;
+}
