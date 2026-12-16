@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, Check, Sliders } from 'lucide-react'
 import { Badge, Button, Card } from '@/components/ui'
-import { soundEngine } from '@/lib/soundEngine'
 import { cn } from '@/lib/cn'
 
 interface StackOption {
@@ -55,15 +54,13 @@ export function InteractiveLabSection() {
   const [selectedGoal, setSelectedGoal] = useState<StackOption>(GOALS[0])
   const [activeModules, setActiveModules] = useState<string[]>(['whatsapp', 'seo'])
 
-  const toggleModule = (id: string, freq: number) => {
-    soundEngine.playTone(freq, 0.16, 0.04)
+  const toggleModule = (id: string) => {
     setActiveModules((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     )
   }
 
   const handleSendScope = () => {
-    soundEngine.playCoreChord()
     const moduleLabels = MODULES.filter((m) => activeModules.includes(m.id)).map((m) => m.label)
     const summary = `Interactive Scope — Goal: ${selectedGoal.label} (Est. ${selectedGoal.timeline}). Modules: ${
       moduleLabels.length > 0 ? moduleLabels.join(', ') : 'Core setup only'
@@ -113,7 +110,6 @@ export function InteractiveLabSection() {
                       type="button"
                       data-cursor="SELECT"
                       onClick={() => {
-                        soundEngine.playTone(goal.freq, 0.18, 0.045)
                         setSelectedGoal(goal)
                       }}
                       className={cn(
@@ -147,7 +143,7 @@ export function InteractiveLabSection() {
                         type="button"
                         data-cursor="TOGGLE"
                         aria-pressed={checked}
-                        onClick={() => toggleModule(mod.id, mod.freq)}
+                        onClick={() => toggleModule(mod.id)}
                         className={cn(
                           'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-all cursor-pointer',
                           checked

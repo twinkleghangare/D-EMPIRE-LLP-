@@ -1,22 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
-import { AudioLines, ChevronDown, Menu, Moon, Sun, VolumeX, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { SERVICES_NAV } from '@/data/services'
-import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/cn'
-import { soundEngine } from '@/lib/soundEngine'
 
 export function Navbar() {
-  const { theme, toggleTheme } = useTheme()
   const [scrolled, setScrolled] = useState(false)
   const [servicesOpen, setServicesOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [ambientOn, setAmbientOn] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const handleSectionClick = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    e.preventDefault()
+    setServicesOpen(false)
+    setMobileOpen(false)
+    if (location.pathname === '/') {
+      window.history.replaceState(null, '', `/#${sectionId}`)
+      const el = document.getElementById(sectionId)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' })
+      } else if (sectionId === 'top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+    } else {
+      navigate(`/#${sectionId}`)
+    }
+  }
+
+  const isSectionActive = (sectionId: string) => {
+    if (location.pathname !== '/') return false
+    if (sectionId === 'top') return !location.hash || location.hash === '#top'
+    return location.hash === `#${sectionId}`
+  }
+
+  const isServicesActive = location.pathname.startsWith('/services')
+  const isBlogActive = location.pathname.startsWith('/blog')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 16)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -42,42 +66,39 @@ export function Navbar() {
     }
   }, [])
 
-  const handleToggleAmbient = () => {
-    const next = soundEngine.toggleAmbient()
-    setAmbientOn(next)
-  }
-
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-        scrolled ? 'pt-3 px-4' : 'pt-4 px-4',
+        'fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200',
+        scrolled
+          ? 'bg-white/95 border-[var(--border-subtle)] shadow-[var(--shadow-glass)] backdrop-blur-sm'
+          : 'bg-[var(--bg-canvas)]/90 border-transparent',
       )}
     >
-      <div className="mx-auto flex h-14 max-w-[var(--container-max)] items-center justify-between gap-3">
-        {/* Left Brand Pill */}
+      <div className="mx-auto flex h-16 max-w-[var(--container-max)] items-center justify-between gap-4 px-6">
         <Link
           to="/"
-          onClick={() => soundEngine.playTone(440, 0.12, 0.03)}
-          className="surface-glass inline-flex h-11 items-center gap-2.5 rounded-full px-4 font-[var(--font-display)] text-sm font-bold tracking-tight"
+          className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-[var(--accent-primary)]"
         >
-          <span className="inline-grid h-6 w-6 place-items-center rounded-full bg-[var(--accent-primary)] text-[10px] font-bold text-[var(--text-on-accent)]">
+          <span className="inline-grid h-7 w-7 place-items-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-xs font-bold text-white">
             DE
           </span>
           <span>D EMPIRE LLP</span>
         </Link>
 
-        {/* Center Numbered Pill Nav (Brackets Labs / Maciej style) */}
-        <nav
-          aria-label="Main navigation"
-          className="surface-glass hidden lg:flex h-11 items-center gap-1 rounded-full px-2 text-xs font-medium"
-        >
+        {/* Desktop Navigation */}
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7 text-sm">
           <a
             href="/#top"
-            onClick={() => soundEngine.playTone(440, 0.1, 0.025)}
-            className="rounded-full px-3 py-1.5 text-[var(--text-primary)] bg-[var(--bg-subtle)]/90"
+            onClick={(e) => handleSectionClick(e, 'top')}
+            className={cn(
+              'transition-colors hover:text-[var(--accent-primary)]',
+              isSectionActive('top')
+                ? 'font-semibold text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]',
+            )}
           >
-            01 HOME
+            Home
           </a>
 
           <div className="relative" ref={dropdownRef}>
@@ -85,37 +106,36 @@ export function Navbar() {
               type="button"
               aria-expanded={servicesOpen}
               aria-haspopup="true"
-              onClick={() => {
-                soundEngine.playTone(493.88, 0.1, 0.025)
-                setServicesOpen((prev) => !prev)
-              }}
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+              onClick={() => setServicesOpen((prev) => !prev)}
+              className={cn(
+                'inline-flex items-center gap-1 transition-colors hover:text-[var(--accent-primary)] cursor-pointer py-2',
+                isServicesActive
+                  ? 'font-semibold text-[var(--accent-primary)]'
+                  : 'text-[var(--text-secondary)]',
+              )}
             >
-              02 SERVICES
+              Services
               <ChevronDown
-                className={cn('h-3.5 w-3.5 transition-transform duration-200', servicesOpen && 'rotate-180')}
+                className={cn('h-4 w-4 transition-transform duration-150', servicesOpen && 'rotate-180')}
               />
             </button>
 
             {servicesOpen && (
               <div
                 role="menu"
-                className="surface-glass absolute left-0 top-full mt-3 w-[460px] rounded-[var(--radius-xl)] p-3 grid grid-cols-2 gap-1.5"
+                className="absolute left-0 top-full mt-2 w-[460px] rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-white p-3 shadow-[var(--shadow-card)] grid grid-cols-2 gap-1.5"
               >
                 {SERVICES_NAV.map((item) => (
                   <Link
                     key={item.slug}
                     to={`/services/${item.slug}`}
                     role="menuitem"
-                    onClick={() => {
-                      soundEngine.playTone(554.37, 0.12, 0.03)
-                      setServicesOpen(false)
-                    }}
+                    onClick={() => setServicesOpen(false)}
                     className="rounded-[var(--radius-md)] p-2.5 transition-colors hover:bg-[var(--bg-subtle)]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-medium text-[var(--text-primary)]">{item.title}</span>
-                      <span className="font-mono-label text-[10px] text-[var(--accent-secondary)]">
+                      <span className="text-[11px] font-medium text-[var(--accent-secondary)]">
                         {item.category}
                       </span>
                     </div>
@@ -128,70 +148,70 @@ export function Navbar() {
 
           <a
             href="/#portfolio"
-            onClick={() => soundEngine.playTone(523.25, 0.1, 0.025)}
-            className="rounded-full px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            onClick={(e) => handleSectionClick(e, 'portfolio')}
+            className={cn(
+              'transition-colors hover:text-[var(--accent-primary)]',
+              isSectionActive('portfolio')
+                ? 'font-semibold text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]',
+            )}
           >
-            03 WORK
+            Projects
           </a>
           <a
             href="/#process"
-            onClick={() => soundEngine.playTone(587.33, 0.1, 0.025)}
-            className="rounded-full px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            onClick={(e) => handleSectionClick(e, 'process')}
+            className={cn(
+              'transition-colors hover:text-[var(--accent-primary)]',
+              isSectionActive('process')
+                ? 'font-semibold text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]',
+            )}
           >
-            04 PROCESS
+            Process
           </a>
           <a
             href="/#pricing"
-            onClick={() => soundEngine.playTone(659.25, 0.1, 0.025)}
-            className="rounded-full px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            onClick={(e) => handleSectionClick(e, 'pricing')}
+            className={cn(
+              'transition-colors hover:text-[var(--accent-primary)]',
+              isSectionActive('pricing')
+                ? 'font-semibold text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]',
+            )}
           >
-            05 PRICING
+            Pricing
           </a>
           <Link
             to="/blog"
-            onClick={() => soundEngine.playTone(698.46, 0.1, 0.025)}
-            className="rounded-full px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className={cn(
+              'transition-colors hover:text-[var(--accent-primary)]',
+              isBlogActive
+                ? 'font-semibold text-[var(--accent-primary)]'
+                : 'text-[var(--text-secondary)]',
+            )}
           >
-            06 BLOG
+            Blog
           </Link>
         </nav>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleToggleAmbient}
-            aria-label={ambientOn ? 'Stop ambient soundscape' : 'Play ambient soundscape'}
-            title={ambientOn ? 'Ambient Sound ON' : 'Play Ambient Sound'}
-            className={cn(
-              'surface-glass inline-flex h-10 w-10 items-center justify-center rounded-full cursor-pointer transition-colors',
-              ambientOn ? 'text-[#C18DB4] border-[#C18DB4]/60' : 'text-[var(--text-secondary)]',
-            )}
+        {/* Right CTA */}
+        <div className="flex items-center gap-2.5">
+          <a
+            href="/#contact"
+            onClick={(e) => handleSectionClick(e, 'contact')}
+            className="hidden sm:inline-flex"
           >
-            {ambientOn ? <AudioLines className="h-4 w-4 animate-pulse" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-
-          <Button
-            variant="glass"
-            size="sm"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            className="h-10 w-10 rounded-full px-0"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
-
-          <a href="/#contact" className="hidden sm:inline-flex">
-            <Button variant="primary" size="sm" className="h-10 rounded-full px-4">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              Open to projects
+            <Button variant="primary" size="sm" className="rounded-full px-5">
+              Contact Us
+              <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </a>
 
           <Button
-            variant="glass"
+            variant="outline"
             size="sm"
-            className="lg:hidden h-10 w-10 rounded-full px-0"
+            className="lg:hidden h-9 w-9 px-0"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -203,9 +223,11 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden mx-auto max-w-[var(--container-max)] mt-2 surface-glass rounded-[var(--radius-xl)] p-5 space-y-4">
+        <div className="lg:hidden mx-auto max-w-[var(--container-max)] border-t border-[var(--border-subtle)] bg-white p-5 space-y-4 shadow-[var(--shadow-card)]">
           <div className="space-y-1">
-            <p className="font-mono-label text-[11px] text-[var(--text-muted)] pb-1">Services</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] pb-1">
+              Services
+            </p>
             <div className="grid grid-cols-1 gap-1">
               {SERVICES_NAV.map((item) => (
                 <Link
@@ -221,17 +243,17 @@ export function Navbar() {
           </div>
           <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-col gap-2">
             <a href="/#process" onClick={() => setMobileOpen(false)} className="px-2.5 py-1.5 text-sm">
-              04 Process
+              Process
             </a>
             <a href="/#pricing" onClick={() => setMobileOpen(false)} className="px-2.5 py-1.5 text-sm">
-              05 Pricing
+              Pricing
             </a>
             <Link to="/blog" onClick={() => setMobileOpen(false)} className="px-2.5 py-1.5 text-sm">
-              06 Blog
+              Blog
             </Link>
             <a href="/#contact" onClick={() => setMobileOpen(false)}>
               <Button variant="primary" className="w-full rounded-full">
-                Open to projects
+                Contact Us
               </Button>
             </a>
           </div>

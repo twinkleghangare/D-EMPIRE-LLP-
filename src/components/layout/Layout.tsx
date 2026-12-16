@@ -3,9 +3,6 @@ import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { BusinessAssistant } from '@/components/chatbot/BusinessAssistant'
 import { Navbar } from '@/components/navigation/Navbar'
-import { InteractiveCursor } from '@/components/ui/InteractiveCursor'
-import { PagePreloader } from '@/components/ui/PagePreloader'
-import { ScrollProgressRail } from '@/components/ui/ScrollProgressRail'
 import { SERVICES_NAV } from '@/data/services'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -36,24 +33,21 @@ const SOCIAL_LINKS = [
 export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <PagePreloader />
       <Navbar />
 
-      <main className="relative z-10 flex-1">{children}</main>
+      <main className="flex-1">{children}</main>
 
-      <InteractiveCursor />
-      <ScrollProgressRail />
       <BusinessAssistant />
 
-      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/30 py-14 text-sm text-[var(--text-muted)]">
+      <footer className="border-t border-[var(--border-subtle)] bg-white py-14 text-sm text-[var(--text-muted)]">
         <div className="mx-auto max-w-[var(--container-max)] px-6">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-12 pb-10 border-b border-[var(--border-subtle)]">
             <div className="md:col-span-5 space-y-4">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2.5 font-[var(--font-display)] text-lg font-semibold text-[var(--text-primary)]"
+                className="inline-flex items-center gap-2.5 text-base font-semibold text-[var(--accent-primary)]"
               >
-                <span className="inline-grid h-7 w-7 place-items-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-xs font-bold text-[var(--text-on-accent)]">
+                <span className="inline-grid h-7 w-7 place-items-center rounded-[var(--radius-sm)] bg-[var(--accent-primary)] text-xs font-bold text-white">
                   DE
                 </span>
                 D EMPIRE LLP
@@ -83,13 +77,15 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
 
             <div className="md:col-span-4 space-y-3">
-              <p className="font-mono-label text-[11px] text-[var(--text-primary)]">Services</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                Services
+              </p>
               <ul className="grid grid-cols-1 gap-2">
                 {SERVICES_NAV.map((item) => (
                   <li key={item.slug}>
                     <Link
                       to={`/services/${item.slug}`}
-                      className="hover:text-[var(--text-primary)] transition-colors"
+                      className="hover:text-[var(--accent-primary)] transition-colors"
                     >
                       {item.title}
                     </Link>
@@ -99,7 +95,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <p className="font-mono-label text-[11px] text-[var(--text-primary)]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                 Connect &amp; Social
               </p>
               <ul className="space-y-2">
@@ -109,7 +105,7 @@ export function Layout({ children }: { children: ReactNode }) {
                       href={s.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 hover:text-[var(--text-primary)] transition-colors"
+                      className="inline-flex items-center gap-1 hover:text-[var(--accent-primary)] transition-colors"
                     >
                       {s.label}
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -117,7 +113,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   </li>
                 ))}
                 <li className="pt-2 border-t border-[var(--border-subtle)]">
-                  <Link to="/admin" className="hover:text-[var(--text-primary)] transition-colors">
+                  <Link to="/admin" className="hover:text-[var(--accent-primary)] transition-colors">
                     Admin Lead Dashboard
                   </Link>
                 </li>

@@ -1,15 +1,22 @@
-import { useEffect } from 'react'
-import Lenis from 'lenis'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/layout/ErrorBoundary'
 import { Layout } from '@/components/layout/Layout'
-import { ThemeProvider } from '@/hooks/useTheme'
 import { initAnalytics } from '@/lib/analytics'
-import { AdminPage } from '@/pages/AdminPage'
-import { BlogDetailPage } from '@/pages/BlogDetailPage'
-import { BlogListPage } from '@/pages/BlogListPage'
 import { HomePage } from '@/pages/HomePage'
-import { ServiceDetailPage } from '@/pages/ServiceDetailPage'
+
+const ServiceDetailPage = lazy(() =>
+  import('@/pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage })),
+)
+const BlogListPage = lazy(() =>
+  import('@/pages/BlogListPage').then((m) => ({ default: m.BlogListPage })),
+)
+const BlogDetailPage = lazy(() =>
+  import('@/pages/BlogDetailPage').then((m) => ({ default: m.BlogDetailPage })),
+)
+const AdminPage = lazy(() =>
+  import('@/pages/AdminPage').then((m) => ({ default: m.AdminPage })),
+)
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation()
@@ -20,29 +27,6 @@ function ScrollToTop() {
   return null
 }
 
-function LenisScrollManager() {
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    const lenis = new Lenis({ duration: 1.05, smoothWheel: true })
-    let frameId = 0
-
-    const raf = (time: number) => {
-      lenis.raf(time)
-      frameId = requestAnimationFrame(raf)
-    }
-    frameId = requestAnimationFrame(raf)
-
-    return () => {
-      cancelAnimationFrame(frameId)
-      lenis.destroy()
-    }
-  }, [])
-
-  return null
-}
-
 export function App() {
   useEffect(() => {
     initAnalytics()
@@ -50,11 +34,16 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <LenisScrollManager />
-          <Layout>
+      <BrowserRouter>
+        <ScrollToTop />
+        <Layout>
+          <Suspense
+            fallback={
+              <div className="mx-auto max-w-[var(--container-max)] px-6 py-24 text-sm text-[var(--text-muted)]">
+                Loading...
+              </div>
+            }
+          >
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/services/:slug" element={<ServiceDetailPage />} />
@@ -63,9 +52,9 @@ export function App() {
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<HomePage />} />
             </Routes>
-          </Layout>
-        </BrowserRouter>
-      </ThemeProvider>
+          </Suspense>
+        </Layout>
+      </BrowserRouter>
     </ErrorBoundary>
   )
 }

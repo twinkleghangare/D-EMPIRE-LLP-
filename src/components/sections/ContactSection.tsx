@@ -1,12 +1,9 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { ArrowUpRight, Check, CheckCircle2, Copy, Mail, MapPin, Phone } from 'lucide-react'
 import { Badge, Button, Card, Input, Select, Textarea } from '@/components/ui'
 import { SERVICES } from '@/data/services'
-import { use3DCapability } from '@/hooks/use3DCapability'
 import { trackEvent } from '@/lib/analytics'
 import { submitLead } from '@/services/leadsApi'
-
-const ContactHaloCanvas = lazy(() => import('@/components/three/ContactHaloCanvas'))
 
 interface FormErrors {
   fullName?: string
@@ -17,7 +14,6 @@ interface FormErrors {
 }
 
 export function ContactSection() {
-  const { canRender3D } = use3DCapability()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -105,15 +101,9 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden border-t border-[var(--border-subtle)] py-24 lg:py-32"
+      className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 py-16 lg:py-24"
     >
-      {canRender3D && (
-        <Suspense fallback={null}>
-          <ContactHaloCanvas />
-        </Suspense>
-      )}
-
-      <div className="relative z-10 mx-auto max-w-[var(--container-max)] px-6 space-y-14">
+      <div className="mx-auto max-w-[var(--container-max)] px-6 space-y-12">
         {/* Contact Finale Header */}
         <div className="text-center max-w-2xl mx-auto space-y-5">
           <p className="font-mono text-xs tracking-[0.22em] uppercase text-[var(--text-muted)]">

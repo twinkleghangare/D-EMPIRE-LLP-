@@ -16,8 +16,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router-dom)/ },
-            { name: 'motion-vendor', test: /node_modules[\\/](gsap|lenis)/ },
-            { name: 'three-vendor', test: /node_modules[\\/](three|@react-three)/ },
+            { name: 'motion-vendor', test: /node_modules[\\/](gsap)/ },
           ],
         },
       },
