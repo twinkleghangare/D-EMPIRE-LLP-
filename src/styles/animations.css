@@ -41,6 +41,22 @@
   }
 }
 
+@keyframes de-float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes de-dash-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
 .animate-aurora {
   animation: de-aurora-drift 14s var(--ease-out-expo) infinite;
 }
@@ -50,9 +66,24 @@
   animation: de-beam-flow 3.6s linear infinite;
 }
 
+.animate-float-slow {
+  animation: de-float-gentle 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: de-float-gentle 6.2s ease-in-out 1.4s infinite;
+}
+
+.animate-dash-flow {
+  animation: de-dash-flow 2.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-aurora,
-  .animate-beam-flow {
+  .animate-beam-flow,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-dash-flow {
     animation: none !important;
   }
 

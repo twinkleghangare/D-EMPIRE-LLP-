@@ -27,10 +27,15 @@ export function initAnalytics(): void {
 
 export function trackEvent(
   eventName:
+    | 'form_submit'
+    | 'whatsapp_click'
+    | 'ai_scope_generated'
+    | 'pricing_tab_change'
     | 'contact_form_submit'
     | 'chatbot_lead_submit'
     | 'whatsapp_cta_click'
-    | 'service_view',
+    | 'service_view'
+    | 'hero_ai_scope',
   params?: Record<string, string>,
 ): void {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return

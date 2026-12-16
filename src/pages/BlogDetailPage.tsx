@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { SeoHead } from '@/components/seo/SeoHead'
 import { Badge, Button, Card } from '@/components/ui'
-import { BLOG_POSTS } from '@/data/blog'
+import { BLOG_POSTS, formatBlogDate } from '@/data/blog'
 
 export function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -10,7 +10,7 @@ export function BlogDetailPage() {
 
   if (!post) {
     return (
-      <div className="mx-auto max-w-[var(--container-max)] px-6 pt-32 pb-24 space-y-5">
+      <div className="site-container pt-28 pb-20 space-y-5">
         <h1 className="text-3xl font-semibold">Article not found</h1>
         <Link to="/blog">
           <Button variant="primary">
@@ -44,7 +44,7 @@ export function BlogDetailPage() {
         <header className="space-y-4">
           <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
             <Badge variant="mono">{post.category}</Badge>
-            <span>{post.publishedAt}</span>
+            <span>{formatBlogDate(post.publishedAt)}</span>
             <span>· {post.readTime}</span>
           </div>
           <h1 className="text-[var(--text-4xl)] font-semibold">{post.title}</h1>

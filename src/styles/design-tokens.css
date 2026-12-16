@@ -6,68 +6,69 @@
    ========================================================================== */
 
 :root {
-  /* Core Brand & Palette */
-  --de-obsidian: #020307;
-  --de-navy: #244969;
-  --de-steel: #4d6c9d;
-  --de-periwinkle: #7189ba;
-  --de-lavender: #a8b4d6;
-  --de-mist: #d7dcea;
-  --de-slate: #a7abb8;
-  --de-white: #ffffff;
+  /* Obsidian + Electric Violet + Crisp White Palette */
+  --de-navy: #1C1933;
+  --de-navy-deep: #131124;
+  --de-gold: #8B5CF6;
+  --de-gold-muted: #7C3AED;
+  --de-gold-light: #A78BFA;
+  --de-ivory: #131124;
+  --de-ivory-soft: #1C1933;
+  --de-white: #242040;
 
-  /* Semantic Light Theme (High-Visibility Day Mode) */
-  --bg-canvas: #f8fafc;
-  --bg-subtle: #eef2f6;
-  --bg-elevated: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.82);
-  --bg-glass-strong: rgba(255, 255, 255, 0.94);
-  --bg-input: #f1f5f9;
+  /* Semantic Obsidian + Electric Violet System */
+  --bg-canvas: #131124;
+  --bg-subtle: #242040;
+  --bg-elevated: #1C1933;
+  --bg-glass: rgba(15, 14, 27, 0.88);
+  --bg-glass-strong: rgba(12, 11, 22, 0.96);
+  --bg-input: #17142B;
 
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-on-accent: #ffffff;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-on-accent: #FFFFFF;
 
-  --border-subtle: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(37, 99, 235, 0.3);
-  --border-glass: rgba(15, 23, 42, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(139, 92, 246, 0.42);
+  --border-glass: rgba(139, 92, 246, 0.24);
 
-  --accent-primary: #1d4ed8;
-  --accent-secondary: #2563eb;
-  --accent-glow: rgba(37, 99, 235, 0.14);
+  --accent-primary: #7C3AED;
+  --accent-secondary: #A78BFA;
+  --accent-glow: rgba(139, 92, 246, 0.18);
 
-  /* Isometric Blueprint Light Mode */
-  --bp-top: rgba(219, 234, 254, 0.85);
-  --bp-left: rgba(191, 219, 254, 0.88);
-  --bp-right: rgba(147, 197, 253, 0.72);
-  --bp-top-active: rgba(37, 99, 235, 0.28);
-  --bp-stroke: #2563eb;
-  --bp-stroke-active: #1d4ed8;
-  --bp-grid: rgba(37, 99, 235, 0.14);
+  /* Editorial Grid Tokens */
+  --bp-top: rgba(250, 248, 244, 0.96);
+  --bp-left: rgba(242, 237, 227, 0.94);
+  --bp-right: rgba(181, 142, 68, 0.18);
+  --bp-top-active: rgba(15, 31, 61, 0.25);
+  --bp-stroke: #0F1F3D;
+  --bp-stroke-active: #9A742E;
+  --bp-grid: rgba(15, 31, 61, 0.06);
 
   --status-success: #1b7f5c;
   --status-warning: #b7791f;
   --status-danger: #c53030;
 
-  /* Typography — Playfair Display + DM Sans Corporate Editorial System */
-  --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-editorial: 'Playfair Display', Georgia, serif;
-  --font-mono: 'DM Sans', system-ui, sans-serif;
+  /* Typography System — Editorial Fraunces (Display h1/h2) + Manrope (Body, UI & Navigation) */
+  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-editorial: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'Manrope', system-ui, sans-serif;
 
-  /* Exact Corporate Scale: Hero 64px, Section 42px, Body 17px */
-  --text-xs: 0.75rem;      /* 12px */
-  --text-sm: 0.875rem;     /* 14px */
-  --text-base: 1.0625rem;  /* 17px body */
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.375rem;    /* 22px H4 */
-  --text-3xl: clamp(1.5rem, 1.35rem + 0.5vw, 1.75rem);      /* 24-28px H3 */
-  --text-4xl: clamp(1.875rem, 1.55rem + 1.25vw, 2.625rem);  /* 30-42px H2 */
-  --text-hero: clamp(2.375rem, 1.65rem + 2.8vw, 4rem);      /* 38-64px H1 */
+  /* Responsive Typography Scale: Hero 36-66px, H1 34-56px, H2 28-42px, H3 22-28px, Body 15-17px */
+  --text-xs: 0.75rem;                                       /* 12px Caption */
+  --text-sm: 0.875rem;                                      /* 14px Secondary / Nav */
+  --text-base: clamp(0.9375rem, 0.9rem + 0.14vw, 1.0625rem); /* 15-17px Body */
+  --text-lg: 1.125rem;                                      /* 18px */
+  --text-xl: 1.25rem;                                       /* 20px H4 */
+  --text-2xl: clamp(1.25rem, 1.18rem + 0.25vw, 1.375rem);   /* 20-22px H4 */
+  --text-3xl: clamp(1.375rem, 1.25rem + 0.45vw, 1.75rem);   /* 22-28px H3 */
+  --text-4xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.625rem);     /* 28-42px H2 */
+  --text-h1: clamp(2.125rem, 1.5rem + 2vw, 3.5rem);         /* 34-56px H1 */
+  --text-hero: clamp(2.25rem, 1.5rem + 2.8vw, 4.125rem);    /* 36-66px Hero */
 
-  /* 8px-Based Spacing & 1240px Max Container */
+  /* Container & Standardized Spacing */
   --space-1: 0.25rem;
   --space-2: 0.5rem;   /* 8px */
   --space-3: 0.75rem;  /* 12px */
@@ -77,14 +78,15 @@
   --space-12: 3rem;    /* 48px */
   --space-16: 4rem;    /* 64px */
   --space-24: 6rem;    /* 96px */
-  --container-max: 1240px;
+  --container-max: 1280px;
+  --container-max-xl: 1360px;
   --grid-gap: 1.5rem;
 
-  /* Radii */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
+  /* Standardized Enterprise Radii (12-16px cards, 8-10px controls) */
+  --radius-sm: 0.5rem;   /* 8px */
+  --radius-md: 0.625rem; /* 10px */
+  --radius-lg: 0.75rem;  /* 12px */
+  --radius-xl: 1rem;     /* 16px */
   --radius-pill: 9999px;
 
   /* Shadows: Glass, Tactile Skeuomorphic & Restrained Neumorphic */
@@ -103,29 +105,29 @@
   color-scheme: light;
 }
 
-/* Dark Theme — Charcoal Gradient (#09090B -> #18181B) + Clean Cobalt & Subtle Warm Accent */
+/* Dark Theme — Uploaded Arctic Ocean Palette (#042A41, #004671, #365C73, #7298AF, #C2E8FF, #EAFFFF) */
 :root[data-theme='dark'] {
-  --bg-canvas: #09090b;
-  --bg-subtle: #141418;
-  --bg-elevated: linear-gradient(151deg, #1f2026, #0d0d11);
-  --bg-glass: rgba(20, 22, 28, 0.78);
-  --bg-glass-strong: rgba(12, 14, 18, 0.95);
-  --bg-input: #101218;
+  --bg-canvas: #031a29;
+  --bg-subtle: #042A41;
+  --bg-elevated: linear-gradient(160deg, rgba(4, 42, 65, 0.92), rgba(2, 24, 38, 0.98));
+  --bg-glass: rgba(4, 42, 65, 0.78);
+  --bg-glass-strong: rgba(3, 28, 44, 0.96);
+  --bg-input: rgba(3, 28, 44, 0.92);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
-  --text-on-accent: #ffffff;
+  --text-primary: #EAFFFF;
+  --text-secondary: #C2E8FF;
+  --text-muted: #7298AF;
+  --text-on-accent: #042A41;
 
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(96, 165, 250, 0.36);
-  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(114, 152, 175, 0.22);
+  --border-strong: rgba(194, 232, 255, 0.38);
+  --border-glass: rgba(194, 232, 255, 0.18);
 
-  --accent-primary: #2563eb;
-  --accent-secondary: #60a5fa;
-  --accent-mauve: #93c5fd;
-  --accent-sunset: #f59e0b;
-  --accent-glow: rgba(59, 130, 246, 0.2);
+  --accent-primary: #004671;
+  --accent-secondary: #C2E8FF;
+  --accent-mauve: #7298AF;
+  --accent-sunset: #365C73;
+  --accent-glow: rgba(0, 70, 113, 0.32);
 
   /* Isometric Blueprint Dark Mode */
   --bp-top: rgba(15, 29, 66, 0.78);
@@ -136,10 +138,10 @@
   --bp-stroke-active: #93c5fd;
   --bp-grid: rgba(96, 165, 250, 0.14);
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px rgba(0, 0, 0, 0.65);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 60px rgba(0, 0, 0, 0.75);
-  --shadow-tactile: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 22px rgba(37, 99, 235, 0.34);
-  --shadow-neu-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.7), inset -1px -1px 3px rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 44px rgba(0, 0, 0, 0.55);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.65);
+  --shadow-tactile: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 26px rgba(37, 99, 235, 0.38);
+  --shadow-neu-inset: inset 2px 2px 6px rgba(0, 0, 0, 0.7), inset -1px -1px 3px rgba(255, 255, 255, 0.05);
 
   color-scheme: dark;
 }

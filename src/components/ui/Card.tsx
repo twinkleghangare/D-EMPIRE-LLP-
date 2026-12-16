@@ -8,12 +8,12 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantClasses: Record<CardVariant, string> = {
-  bento: 'surface-bento rounded-[var(--radius-xl)] p-6',
-  glass: 'surface-glass rounded-[var(--radius-xl)] p-6',
+  bento: 'surface-bento rounded-2xl p-6 sm:p-7',
+  glass: 'surface-glass rounded-2xl p-6 sm:p-7',
   elevated:
-    'bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-[var(--radius-xl)] p-6 shadow-[var(--shadow-card)]',
+    'bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-2xl p-6 sm:p-7 shadow-[var(--shadow-card)]',
   technical:
-    'bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-[var(--radius-md)] p-5 font-mono text-sm',
+    'bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-xl p-6 font-mono text-sm',
 }
 
 export function Card({ className, variant = 'bento', ...props }: CardProps) {

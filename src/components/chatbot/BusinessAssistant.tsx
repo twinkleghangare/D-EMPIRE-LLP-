@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+﻿import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowUpRight, Bot, MessageCircle, Send, Sparkles, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Button, Card, Input, Select } from '@/components/ui'
 import { SERVICES } from '@/data/services'
 import { trackEvent } from '@/lib/analytics'
@@ -20,6 +21,7 @@ const INITIAL_SUGGESTIONS = [
 
 export function BusinessAssistant() {
   const [open, setOpen] = useState(false)
+  const [hideOnFormFocus, setHideOnFormFocus] = useState(false)
   const [messages, setMessages] = useState<UiMessage[]>([
     {
       id: 'welcome',
@@ -46,8 +48,28 @@ export function BusinessAssistant() {
 
   useEffect(() => {
     const onOpen = () => setOpen(true)
+    const onFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target && target.closest('#contact-form') && window.innerWidth < 640) {
+        setHideOnFormFocus(true)
+      }
+    }
+    const onFocusOut = () => {
+      window.setTimeout(() => {
+        const active = document.activeElement as HTMLElement | null
+        if (!active || !active.closest('#contact-form')) {
+          setHideOnFormFocus(false)
+        }
+      }, 120)
+    }
     window.addEventListener('de-open-assistant', onOpen)
-    return () => window.removeEventListener('de-open-assistant', onOpen)
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      window.removeEventListener('de-open-assistant', onOpen)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+    }
   }, [])
 
   useEffect(() => {
@@ -107,26 +129,37 @@ export function BusinessAssistant() {
     e.preventDefault()
     if (qualSubmitting) return
     setQualSubmitting(true)
+    const payload = {
+      clientRequestId: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+      fullName: qualName,
+      email: qualEmail.trim(),
+      phone: qualPhone,
+      service: qualService,
+      description: `[Timeline: ${qualTimeline}] ${qualReq}`,
+      source: 'ai_assistant' as const,
+    }
     try {
-      const result = await submitLead({
-        fullName: qualName,
-        email: qualEmail,
-        phone: qualPhone,
-        service: qualService,
-        description: `[Timeline: ${qualTimeline}] ${qualReq}`,
-        source: 'ai_assistant',
-      })
+      const result = await submitLead(payload)
       appendMessage('assistant', result.message)
       trackEvent('chatbot_lead_submit', { service: qualService })
+      trackEvent('form_submit', { source: 'ai_assistant', service: qualService })
       setQualStep('done')
       setQualReq('')
       setQualName('')
       setQualEmail('')
       setQualPhone('')
     } catch (err) {
+      try {
+        const existing = JSON.parse(localStorage.getItem('de_pending_leads') || '[]') as unknown[]
+        existing.push({ ...payload, savedAt: new Date().toISOString() })
+        localStorage.setItem('de_pending_leads', JSON.stringify(existing.slice(-10)))
+      } catch {
+        // Ignore storage quota errors
+      }
+      const msg = err instanceof Error ? err.message : 'Please check your contact details and try again.'
       appendMessage(
         'assistant',
-        err instanceof Error ? err.message : 'Please check your contact details and try again.',
+        `${msg} Your details are backed up — tap WhatsApp below to send your enquiry straight to our Pune team.`,
       )
     } finally {
       setQualSubmitting(false)
@@ -134,14 +167,26 @@ export function BusinessAssistant() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
-      {open && (
-        <Card
-          variant="glass"
-          role="dialog"
-          aria-label="D EMPIRE LLP Project Assistant"
-          className="w-[calc(100vw-2.5rem)] sm:w-[390px] max-h-[80vh] p-0 flex flex-col overflow-hidden bg-[var(--bg-glass-strong)]"
-        >
+    <div
+      className={`fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 transition-opacity duration-200 ${
+        hideOnFormFocus && !open ? 'opacity-0 pointer-events-none sm:opacity-100 sm:pointer-events-auto' : ''
+      }`}
+    >
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            className="origin-bottom-right"
+          >
+            <Card
+              variant="glass"
+              role="dialog"
+              aria-label="D EMPIRE LLP Project Assistant"
+              className="w-[calc(100vw-2.5rem)] sm:w-[390px] max-h-[80vh] p-0 flex flex-col overflow-hidden bg-[var(--bg-glass-strong)]"
+            >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
             <div className="flex items-center gap-2.5">
@@ -156,15 +201,28 @@ export function BusinessAssistant() {
                 <p className="text-[11px] text-[var(--text-muted)]">D EMPIRE LLP · Pune</p>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label="Close assistant"
-              onClick={() => setOpen(false)}
-              className="h-8 w-8 px-0"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <a
+                href="https://wa.me/919226681570?text=Hello%20D%20EMPIRE%20LLP%2C%20I%20would%20like%20to%20discuss%20a%20project."
+                target="_blank"
+                rel="noreferrer"
+                title="Chat on WhatsApp"
+                aria-label="Chat with D EMPIRE LLP on WhatsApp"
+                className="inline-flex h-8 items-center gap-1 rounded-full bg-emerald-600 px-2.5 text-[11px] font-medium text-white hover:bg-emerald-500 transition-colors"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>WhatsApp</span>
+              </a>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="Close assistant"
+                onClick={() => setOpen(false)}
+                className="h-8 w-8 px-0"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
 
           {/* Messages */}
@@ -268,13 +326,12 @@ export function BusinessAssistant() {
                   aria-label="Full name"
                 />
                 <Input
-                  required
                   type="email"
                   inputMode="email"
                   value={qualEmail}
                   onChange={(e) => setQualEmail(e.target.value)}
-                  placeholder="Email address"
-                  aria-label="Email address"
+                  placeholder="Email address (optional)"
+                  aria-label="Email address (optional)"
                 />
                 <Input
                   required
@@ -282,7 +339,7 @@ export function BusinessAssistant() {
                   inputMode="tel"
                   value={qualPhone}
                   onChange={(e) => setQualPhone(e.target.value)}
-                  placeholder="Phone / WhatsApp"
+                  placeholder="Phone / WhatsApp *"
                   aria-label="Phone or WhatsApp"
                 />
                 <Button type="submit" size="sm" className="w-full" disabled={qualSubmitting}>
@@ -337,33 +394,33 @@ export function BusinessAssistant() {
             </Button>
           </form>
         </Card>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Floating Launcher Dock: WhatsApp Owner + AI Assistant */}
-      <div className="flex items-center gap-2.5">
-        <a
-          href="https://wa.me/919226681570?text=Hello%20D%20EMPIRE%20LLP%2C%20I%20would%20like%20to%20discuss%20a%20project."
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Chat with D EMPIRE LLP Owner on WhatsApp"
-          className="inline-flex h-12 items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-600/90 px-4 text-sm font-medium text-white shadow-[0_8px_28px_rgba(16,185,129,0.35)] hover:bg-emerald-500 transition-colors"
-        >
-          <MessageCircle className="h-4 w-4" />
-          <span className="hidden sm:inline">WhatsApp Owner</span>
-        </a>
-
-        <Button
-          variant="primary"
-          size="lg"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-label={open ? 'Close project assistant' : 'Open project assistant'}
-          className="rounded-full shadow-[var(--shadow-glass)]"
-        >
-          <Bot className="h-5 w-5" />
-          <span className="hidden sm:inline">{open ? 'Close Assistant' : 'Project Assistant'}</span>
-        </Button>
-      </div>
+      {/* Compact Pill Launcher (visible AI Assistant trigger without obscuring footer text) */}
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-label={open ? 'Close project assistant' : 'Open AI project assistant'}
+        title={open ? 'Close Assistant' : 'Ask D EMPIRE AI Assistant'}
+        className="inline-flex h-12 items-center gap-2 rounded-full bg-[#7C3AED] border border-[#8B5CF6]/40 px-4 text-xs sm:text-sm font-semibold text-[#F8FAFC] shadow-[0_12px_30px_rgba(15,31,61,0.32)] hover:bg-[#8B5CF6] cursor-pointer"
+      >
+        {open ? (
+          <>
+            <X className="h-4 w-4" />
+            <span>Close</span>
+          </>
+        ) : (
+          <>
+            <Bot className="h-4 w-4" />
+            <span>AI Assistant</span>
+          </>
+        )}
+      </motion.button>
     </div>
   )
 }

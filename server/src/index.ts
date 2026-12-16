@@ -14,7 +14,7 @@ const allowedOrigins = (
   process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:4173'
 )
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean)
 
 app.use(helmet())

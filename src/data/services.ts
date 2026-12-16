@@ -56,8 +56,8 @@ export const SERVICES: ServiceItem[] = [
         answer: 'Yes. We scope single-page sites, multi-page corporate websites, and e-commerce storefronts based on your business goals.',
       },
       {
-        question: 'Will my website work smoothly with mobile keyboards on enquiry forms?',
-        answer: 'Yes. Every form is built with clean native inputs and tested on mobile browsers without restrictive viewport-blocking scripts.',
+        question: 'Will my website work smoothly on mobile browsers?',
+        answer: 'Yes. Every enquiry form uses clean native mobile inputs and is tested on real Android and iOS browsers.',
       },
     ],
   },

@@ -24,7 +24,7 @@ export async function sendLeadNotification(lead: LeadRecord): Promise<void> {
     subject: `New ${lead.service} enquiry from ${lead.fullName}`,
     text: [
       `Name: ${lead.fullName}`,
-      `Email: ${lead.email}`,
+      `Email: ${lead.email || 'Not provided (WhatsApp / phone lead)'}`,
       `Phone: ${lead.phone}`,
       `Service: ${lead.service}`,
       `Budget: ${lead.budget || 'Not specified'}`,

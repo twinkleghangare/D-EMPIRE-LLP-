@@ -6,6 +6,7 @@ export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'closed'
 
 export interface LeadRecord {
   id: string
+  clientRequestId?: string
   fullName: string
   email: string
   phone: string
@@ -22,8 +23,9 @@ export interface LeadRecord {
 }
 
 export interface CreateLeadInput {
+  clientRequestId?: string
   fullName: string
-  email: string
+  email?: string
   phone: string
   service: string
   budget?: string
@@ -71,7 +73,7 @@ export async function listLeads(filters?: {
         return false
       }
       if (q) {
-        const hay = `${lead.fullName} ${lead.email} ${lead.phone} ${lead.service} ${lead.description}`.toLowerCase()
+        const hay = `${lead.fullName} ${lead.email || ''} ${lead.phone} ${lead.service} ${lead.description}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       return true
@@ -81,16 +83,24 @@ export async function listLeads(filters?: {
 
 export async function createLead(
   input: CreateLeadInput,
-): Promise<{ duplicate: boolean; lead: LeadRecord }> {
+): Promise<{ duplicate: boolean; idempotentReplay?: boolean; lead: LeadRecord }> {
   const leads = await readLeads()
-  const normalizedEmail = input.email.trim().toLowerCase()
+
+  if (input.clientRequestId) {
+    const replay = leads.find((item) => item.clientRequestId === input.clientRequestId)
+    if (replay) {
+      return { duplicate: false, idempotentReplay: true, lead: replay }
+    }
+  }
+
+  const normalizedEmail = (input.email || '').trim().toLowerCase()
   const normalizedPhone = input.phone.replace(/\D/g, '')
   const cutoff = Date.now() - 24 * 60 * 60 * 1000
 
   const existing = leads.find((item) => {
-    const sameContact =
-      item.email.toLowerCase() === normalizedEmail ||
-      (normalizedPhone.length >= 10 && item.phone.replace(/\D/g, '') === normalizedPhone)
+    const emailMatch = Boolean(normalizedEmail && item.email && item.email.toLowerCase() === normalizedEmail)
+    const phoneMatch = Boolean(normalizedPhone.length >= 10 && item.phone.replace(/\D/g, '') === normalizedPhone)
+    const sameContact = emailMatch || phoneMatch
     const sameService = item.service === input.service
     const recent = new Date(item.createdAt).getTime() >= cutoff
     return sameContact && sameService && recent
@@ -103,6 +113,7 @@ export async function createLead(
   const now = new Date().toISOString()
   const lead: LeadRecord = {
     id: crypto.randomUUID(),
+    clientRequestId: input.clientRequestId,
     fullName: input.fullName.trim(),
     email: normalizedEmail,
     phone: input.phone.trim(),

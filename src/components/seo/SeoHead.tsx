@@ -16,6 +16,17 @@ const LOCAL_BUSINESS_SCHEMA = {
   url: SITE_URL,
   telephone: '+91-92266-81570',
   email: 'info@dempirellp.in',
+  priceRange: '₹12,000 - ₹90,000',
+  areaServed: ['Pune', 'Maharashtra', 'India'],
+  hasMap: 'https://maps.google.com/?q=Office-1,+B6,+Kalepadal,+Hadapsar,+Pune+411028',
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '09:00',
+      closes: '21:00',
+    },
+  ],
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Office-1, B6, Kalepadal, Hadapsar',

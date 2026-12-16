@@ -6,6 +6,7 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
     },
@@ -16,8 +17,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router-dom)/ },
-            { name: 'motion-vendor', test: /node_modules[\\/](gsap|lenis)/ },
-            { name: 'three-vendor', test: /node_modules[\\/](three|@react-three)/ },
+            { name: 'motion-vendor', test: /node_modules[\\/](motion|framer-motion)/ },
           ],
         },
       },

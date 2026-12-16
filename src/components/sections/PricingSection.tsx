@@ -1,58 +1,40 @@
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+﻿import { useState } from 'react'
 import { ArrowUpRight, Check } from 'lucide-react'
-import { Badge, Button, Card } from '@/components/ui'
+import { AnimatePresence, motion } from 'motion/react'
+import { SplitTextMask } from '@/components/motion/SplitTextMask'
+import { Badge } from '@/components/ui'
 import { PRICING_TIERS } from '@/data/showcase'
-import { use3DCapability } from '@/hooks/use3DCapability'
+import { trackEvent } from '@/lib/analytics'
 import { cn } from '@/lib/cn'
-
-gsap.registerPlugin(ScrollTrigger)
 
 const PRICING_CATEGORIES = ['Websites', 'Android Apps', 'Digital Marketing'] as const
 
 export function PricingSection() {
   const [category, setCategory] = useState<(typeof PRICING_CATEGORIES)[number]>('Websites')
-  const sectionRef = useRef<HTMLElement>(null)
-  const { reducedMotion } = use3DCapability()
   const tiers = PRICING_TIERS.filter((t) => t.category === category)
 
-  useEffect(() => {
-    if (reducedMotion || !sectionRef.current) return
-    const ctx = gsap.context(() => {
-      gsap.from('[data-pricing-card]', {
-        y: 22,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.09,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
-          once: true,
-        },
-      })
-    }, sectionRef)
-    return () => ctx.revert()
-  }, [reducedMotion])
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
+  }
 
   return (
     <section
       id="pricing"
-      ref={sectionRef}
-      className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40 py-20 lg:py-28"
+      className="relative z-10 overflow-x-clip bg-transparent py-12 lg:py-16 text-[#F8FAFC]"
     >
-      <div className="mx-auto max-w-[var(--container-max)] px-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <Badge variant="mono">07 // TRANSPARENT PRICING</Badge>
-            <h2 className="text-[var(--text-4xl)] font-semibold">
-              Verified packages across web, apps &amp; growth
+      <div className="site-container">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl space-y-2">
+            <p className="font-mono text-xs font-semibold tracking-[0.2em] uppercase text-[#A78BFA]">
+              TRANSPARENT PRICING
+            </p>
+            <h2 className="text-[var(--text-4xl)] font-semibold text-[#F8FAFC]">
+              <SplitTextMask lines={['Clear one-time &', 'monthly packages.']} />
             </h2>
-            <p className="text-sm text-[var(--text-muted)]">
-              Website packages include 1 year domain and hosting. Custom billing software, NFC
-              cards, and bulk SMS are scoped directly to your requirement.
+            <p className="text-sm text-[#94A3B8]">
+              Websites are one-time builds with 1st year domain &amp; hosting included.
             </p>
           </div>
 
@@ -63,65 +45,148 @@ export function PricingSection() {
                 type="button"
                 role="tab"
                 aria-selected={category === cat}
-                onClick={() => setCategory(cat)}
+                onClick={() => {
+                  setCategory(cat)
+                  trackEvent('pricing_tab_change', { category: cat })
+                }}
                 className={cn(
-                  'rounded-full px-4 py-2 text-xs font-medium border transition-colors cursor-pointer',
+                  'relative z-10 h-10 rounded-[10px] px-4 text-xs font-medium border transition-colors cursor-pointer',
                   category === cat
-                    ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] border-[var(--accent-primary)]'
-                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]',
+                    ? 'text-[#F8FAFC] border-transparent font-semibold'
+                    : 'bg-[#1C1933] text-[#CBD5E1] border-white/12 hover:border-[#8B5CF6]/55',
                 )}
               >
+                {category === cat && (
+                  <motion.span
+                    layoutId="pricing-tab-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 -z-10 rounded-[10px] bg-[#7C3AED]"
+                  />
+                )}
                 {cat}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {tiers.map((tier) => (
-            <Card
-              key={tier.name}
-              data-pricing-card
-              variant={tier.highlighted ? 'glass' : 'bento'}
-              className={cn(
-                'flex flex-col justify-between gap-8',
-                tier.highlighted && 'border-[var(--accent-secondary)]',
-              )}
-            >
-              <div className="space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-xl font-semibold">{tier.name}</h3>
-                    <p className="text-xs text-[var(--text-muted)]">{tier.subtitle}</p>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={category}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3"
+          >
+            {tiers.map((tier, idx) => (
+              <motion.div
+                key={tier.name}
+                onPointerMove={handlePointerMove}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: idx * 0.05 }}
+                whileHover={{ y: -4 }}
+                className={cn(
+                  'spotlight-card rounded-2xl border p-6 sm:p-7 flex flex-col justify-between gap-7 transition-all h-full',
+                  tier.highlighted
+                    ? 'border-[#8B5CF6] bg-[#1C1933] text-[#F8FAFC] shadow-[0_24px_55px_-14px_rgba(11,23,46,0.38)]'
+                    : 'arch-frame text-[#F8FAFC]',
+                )}
+              >
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h3 className={cn('text-xl font-semibold', tier.highlighted ? 'text-[#F8FAFC]' : 'text-[#F8FAFC]')}>
+                        {tier.name}
+                      </h3>
+                      <p className={cn('text-xs', tier.highlighted ? 'text-[#F8FAFC]/78' : 'text-[#94A3B8]')}>
+                        {tier.subtitle}
+                      </p>
+                    </div>
+                    {tier.highlighted && (
+                      <Badge className="bg-[#8B5CF6] text-[#091429] border-transparent font-semibold">
+                        Popular
+                      </Badge>
+                    )}
                   </div>
-                  {tier.highlighted && <Badge variant="accent">Popular</Badge>}
+
+                  <div className={cn('border-y py-4', tier.highlighted ? 'border-[#FAF8F4]/16' : 'border-white/10')}>
+                    <span className={cn('text-3xl font-semibold', tier.highlighted ? 'text-[#C4B5FD]' : 'text-[#F8FAFC]')}>
+                      {tier.price}
+                    </span>
+                    <span className={cn('block sm:inline sm:ml-2 mt-1 sm:mt-0 text-xs', tier.highlighted ? 'text-[#F8FAFC]/78' : 'text-[#94A3B8]')}>
+                      {tier.billing}
+                    </span>
+                  </div>
+
+                  <ul className="space-y-2.5">
+                    {tier.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className={cn('flex items-start gap-2.5 text-sm', tier.highlighted ? 'text-[#F8FAFC]' : 'text-[#CBD5E1]')}
+                      >
+                        <Check
+                          className={cn('h-4 w-4 mt-0.5 shrink-0', tier.highlighted ? 'text-[#C4B5FD]' : 'text-[#A78BFA]')}
+                        />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <div className="border-y border-[var(--border-subtle)] py-4">
-                  <div className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                    {tier.price}
-                  </div>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">{tier.billing}</p>
-                </div>
-
-                <ul className="space-y-3">
-                  {tier.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
-                      <Check className="h-4 w-4 mt-0.5 shrink-0 text-[var(--accent-primary)]" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <a href="#contact">
-                <Button variant={tier.highlighted ? 'primary' : 'outline'} className="w-full">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const serviceMap: Record<string, string> = {
+                      Websites: 'Website Development',
+                      'Android Apps': 'Android App Development',
+                      'Digital Marketing': 'Digital Marketing',
+                    }
+                    window.dispatchEvent(
+                      new CustomEvent('de-prefill-contact', {
+                        detail: {
+                          service: serviceMap[tier.category] || 'Website Development',
+                          description: `Interested in the ${tier.name} (${tier.category} — ${tier.price}, ${tier.billing}) package.`,
+                        },
+                      }),
+                    )
+                    document
+                      .getElementById('contact')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }}
+                  className={cn(
+                    'w-full h-11 inline-flex items-center justify-center gap-2 rounded-[10px] px-5 text-sm font-semibold transition-colors cursor-pointer',
+                    tier.highlighted
+                      ? 'bg-[#17142B] text-[#F8FAFC] hover:bg-[#1C1933]'
+                      : 'bg-[#7C3AED] text-[#F8FAFC] hover:bg-[#8B5CF6]',
+                  )}
+                >
                   {tier.ctaLabel}
                   <ArrowUpRight className="h-4 w-4" />
-                </Button>
-              </a>
-            </Card>
-          ))}
+                </button>
+              </motion.div>
+            ))}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Concise Commercial Scope Note (without unconfirmed fixed terms) */}
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-xl border border-white/10 bg-[#1C1933]/95 p-4 text-xs text-[#CBD5E1]">
+          <div>
+            <span className="font-semibold text-[#F8FAFC] block">Payment Milestones</span>
+            Confirmed in project proposal
+          </div>
+          <div>
+            <span className="font-semibold text-[#F8FAFC] block">Design Revisions</span>
+            Included per scope agreement
+          </div>
+          <div>
+            <span className="font-semibold text-[#F8FAFC] block">Domain &amp; Hosting</span>
+            1st year included on Website plans
+          </div>
+          <div>
+            <span className="font-semibold text-[#F8FAFC] block">Taxes &amp; Gateways</span>
+            Applicable GST &amp; payment gateways scoped per plan
+          </div>
         </div>
       </div>
     </section>

@@ -9,6 +9,18 @@ export interface BlogPost {
   relatedServiceSlug: string
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+export function formatBlogDate(isoDate: string): string {
+  const parts = isoDate.split('-')
+  if (parts.length !== 3) return isoDate
+  const monthIdx = Number(parts[1]) - 1
+  const day = Number(parts[2])
+  const month = MONTHS[monthIdx]
+  if (!month || !day) return isoDate
+  return `${day} ${month} ${parts[0]}`
+}
+
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'mobile-first-websites-lead-conversion',
@@ -19,9 +31,9 @@ export const BLOG_POSTS: BlogPost[] = [
     excerpt:
       'Most local business enquiries in India happen on mobile browsers. Here is how clean inputs and fast loading turn visitors into real calls.',
     body: [
-      'A large share of local service searches happen on Android and iOS phones. When a visitor taps an enquiry field, the virtual keyboard opens and resizes the viewport immediately.',
-      'Websites that use restrictive anti-inspection viewport scripts or heavy third-party bundles often block or slow down that exact moment—causing genuine buyers to leave.',
-      'At D EMPIRE LLP, we pair clean responsive typography with native keyboard-safe inputs, clear inline validation, and direct WhatsApp handoff so every mobile visitor can reach your team without friction.',
+      'A large share of local service searches happen on Android and iOS phones. When a visitor taps an enquiry field, the page should stay steady and responsive.',
+      'Websites with heavy blocking scripts or sluggish bundles often stall at that exact moment—causing genuine buyers to leave.',
+      'At D EMPIRE LLP, we pair clean responsive typography with lightweight native inputs, clear validation, and direct WhatsApp handoff so every mobile visitor can reach your team easily.',
     ],
     relatedServiceSlug: 'website-development',
   },

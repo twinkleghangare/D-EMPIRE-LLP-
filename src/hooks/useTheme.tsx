@@ -10,30 +10,19 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
 
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark'
-  try {
-    const stored = window.localStorage.getItem('de-theme')
-    if (stored === 'light' || stored === 'dark') return stored
-  } catch {
-    // Ignore storage access errors in restricted environments
-  }
-  return 'dark'
-}
-
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
+  const [theme, setTheme] = useState<Theme>('light')
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
+    document.documentElement.setAttribute('data-theme', 'light')
     try {
-      window.localStorage.setItem('de-theme', theme)
+      window.localStorage.setItem('de-theme', 'light')
     } catch {
       // Ignore storage access errors
     }
-  }, [theme])
+  }, [])
 
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = () => setTheme('light')
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>

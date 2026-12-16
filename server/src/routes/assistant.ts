@@ -25,6 +25,14 @@ const chatLimiter = rateLimit({
   message: { error: 'Too many assistant requests. Please try again shortly.' },
 })
 
+const dailyChatLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Daily AI assistant quota reached for today. Please message us on WhatsApp (+91 92266 81570).' },
+})
+
 const VERIFIED_COMPANY_CONTEXT = `
 You are the D EMPIRE LLP Project Assistant (Pune, Maharashtra, India).
 Only state verified facts below. Never invent pricing, client names, or guarantees.
@@ -37,11 +45,11 @@ Only state verified facts below. Never invent pricing, client names, or guarante
   6. NFC Business Cards (Tap-to-share profiles & Google Review cards)
   7. Billing & Custom Software (Billing, inventory, gym/fitness & workflow tools)
 - Published Pricing:
-  - Websites (Billed Annually, incl. 1 yr domain & hosting): Starter Boost Static ₹12,000 | Growth Accelerator Dynamic ₹17,500 | Market Leader E-commerce ₹50,000.
-  - Android Apps (Billed Annually): Small App ₹30,000 | Dynamic Android App ₹50,500 | E-commerce/Premium App ₹90,000.
-  - Digital Marketing (Billed Quarterly): Starter ₹30,000/mo | Accelerator ₹50,500/mo | Premium ₹70,000/mo.
-- Contact: Office-1, B6, Kalepadal, Hadapsar, Pune - 411028 | 10:00 AM – 7:00 PM | Phone/WhatsApp: +91 92266 81570 | Email: info@dempirellp.in.
-Keep replies concise (2-4 sentences) and offer to start a quick project enquiry or WhatsApp handoff.
+  - Websites (one-time build; 1st yr domain & hosting included): Starter Boost Static ₹12,000 | Growth Accelerator Dynamic ₹17,500 | Market Leader E-commerce ₹50,000.
+  - Android Apps (one-time build): Small App ₹30,000 | Dynamic Android App ₹50,500 | E-commerce/Enterprise App ₹90,000.
+  - Digital Marketing (billed quarterly): Starter ₹30,000/mo | Accelerator ₹50,500/mo | Premium ₹70,000/mo.
+- Contact: Office-1, B6, Kalepadal, Hadapsar, Pune - 411028 | 9:00 AM – 9:00 PM IST | Phone/WhatsApp: +91 92266 81570 | Email: info@dempirellp.in.
+Keep replies concise (2-3 sentences), note that figures are starter estimates confirmed after discovery, and offer a quick enquiry or WhatsApp handoff.
 `.trim()
 
 function getFallbackReply(rawMessage: string): {
@@ -78,7 +86,7 @@ function getFallbackReply(rawMessage: string): {
   if (/(price|pricing|cost|package|rate|kitna|charge|₹|budget|fees)/.test(q)) {
     return {
       reply:
-        'Our published annual packages: Websites — Starter Static ₹12,000, Growth Dynamic ₹17,500, E-commerce ₹50,000; Android Apps — ₹30,000 to ₹90,000; Digital Marketing — ₹30,000 to ₹70,000/month. NFC cards and custom billing software are scoped to your requirement.',
+        'Starter estimates: Websites are ₹12,000 (Static), ₹17,500 (Dynamic), or ₹50,000 (E-commerce) one-time build with 1st yr domain & hosting included. Android Apps start at ₹30,000 one-time and Digital Marketing starts at ₹30,000/mo. Final quote is confirmed by our team (9:00 AM – 9:00 PM IST).',
       suggestions: ['Start a project enquiry', 'Tell me about NFC Cards', 'Chat on WhatsApp'],
     }
   }
@@ -135,7 +143,7 @@ function getFallbackReply(rawMessage: string): {
   }
 }
 
-assistantRouter.post('/chat', chatLimiter, async (req: Request, res: Response) => {
+assistantRouter.post('/chat', dailyChatLimiter, chatLimiter, async (req: Request, res: Response) => {
   const parsed = chatSchema.safeParse(req.body)
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid message.' })

@@ -7,15 +7,21 @@ import { sendLeadNotification } from '../utils/mailer.js'
 export const leadsRouter = Router()
 
 const createLeadSchema = z.object({
+  clientRequestId: z.string().trim().min(8).max(80).optional(),
   fullName: z.string().trim().min(2, 'Full name is required').max(120),
-  email: z.string().trim().email('Valid email address is required').max(160),
+  email: z
+    .string()
+    .trim()
+    .max(160)
+    .refine((v) => v === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Please enter a valid email address')
+    .optional(),
   phone: z
     .string()
     .trim()
-    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Phone number must have at least 10 digits'),
+    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Phone / WhatsApp number must have at least 10 digits'),
   service: z.string().trim().min(2, 'Please select a service').max(120),
   budget: z.string().trim().max(80).optional(),
-  description: z.string().trim().min(10, 'Please describe your requirement (min 10 chars)').max(2000),
+  description: z.string().trim().min(10, 'Please share a short requirement (min 10 chars)').max(2000),
   source: z.enum(['contact_form', 'ai_assistant']).optional(),
   utmSource: z.string().trim().max(80).optional(),
   utmCampaign: z.string().trim().max(80).optional(),
@@ -65,7 +71,15 @@ leadsRouter.post('/', submitLimiter, async (req: Request, res: Response) => {
     return
   }
 
-  const { duplicate, lead } = await createLead(parsed.data)
+  const { duplicate, idempotentReplay, lead } = await createLead(parsed.data)
+  if (idempotentReplay) {
+    res.status(200).json({
+      ok: true,
+      leadId: lead.id,
+      message: 'Your enquiry is already saved. Our Pune team will reply on WhatsApp during office hours.',
+    })
+    return
+  }
   if (duplicate) {
     res.status(409).json({
       error: 'An enquiry for this service with your contact details was already received recently.',
@@ -82,7 +96,7 @@ leadsRouter.post('/', submitLimiter, async (req: Request, res: Response) => {
   res.status(201).json({
     ok: true,
     leadId: lead.id,
-    message: 'Thank you. Your enquiry has been saved and our Pune team will reach out shortly.',
+    message: 'Enquiry saved. Our Pune team will reply on WhatsApp or call during office hours.',
   })
 })
 

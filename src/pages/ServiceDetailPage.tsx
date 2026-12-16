@@ -10,7 +10,7 @@ export function ServiceDetailPage() {
 
   if (!service) {
     return (
-      <div className="mx-auto max-w-[var(--container-max)] px-6 pt-32 pb-24 space-y-6">
+      <div className="site-container pt-28 pb-20 space-y-6">
         <Badge variant="mono">404 // SERVICE NOT FOUND</Badge>
         <h1 className="text-[var(--text-4xl)] font-semibold">Service not found</h1>
         <p className="text-[var(--text-muted)]">
@@ -33,7 +33,7 @@ export function ServiceDetailPage() {
         description={service.overview}
         path={`/services/${service.slug}`}
       />
-      <div className="mx-auto max-w-[var(--container-max)] px-6 space-y-16">
+      <div className="site-container space-y-12">
         {/* Hero */}
         <header className="max-w-3xl space-y-5">
           <Link
@@ -49,7 +49,22 @@ export function ServiceDetailPage() {
           <h1 className="text-[var(--text-4xl)] font-semibold">{service.title}</h1>
           <p className="text-lg leading-relaxed text-[var(--text-secondary)]">{service.overview}</p>
           <div className="pt-2 flex flex-wrap gap-3">
-            <Link to="/#contact">
+            <Link
+              to="/#contact"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem(
+                    'de-pending-prefill',
+                    JSON.stringify({
+                      service: service.title,
+                      description: `Enquiry regarding ${service.title}.`,
+                    }),
+                  )
+                } catch {
+                  // Ignore storage access errors
+                }
+              }}
+            >
               <Button variant="primary" size="lg">
                 Enquire about {service.title}
                 <ArrowUpRight className="h-4 w-4" />

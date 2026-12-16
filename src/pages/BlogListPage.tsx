@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
+import { SplitTextMask } from '@/components/motion/SplitTextMask'
 import { SeoHead } from '@/components/seo/SeoHead'
-import { Badge, Card } from '@/components/ui'
+import { Badge } from '@/components/ui'
 import { BLOG_POSTS } from '@/data/blog'
 import { cn } from '@/lib/cn'
 
@@ -20,12 +22,12 @@ export function BlogListPage() {
         description="Practical guides on mobile-first websites, NFC Google Review cards, custom billing software, and digital growth for Indian businesses."
         path="/blog"
       />
-      <div className="mx-auto max-w-[var(--container-max)] px-6 space-y-10">
+      <div className="site-container space-y-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="space-y-3 max-w-2xl">
             <Badge variant="mono">INSIGHTS // D EMPIRE LLP</Badge>
             <h1 className="text-[var(--text-4xl)] font-semibold">
-              Practical guides for digital growth
+              <SplitTextMask immediate lines={['Practical guides for', 'digital growth']} />
             </h1>
           </div>
 
@@ -36,12 +38,19 @@ export function BlogListPage() {
                 type="button"
                 onClick={() => setCategory(c)}
                 className={cn(
-                  'rounded-full px-3.5 py-1.5 text-xs font-medium border cursor-pointer transition-colors',
+                  'relative z-10 rounded-full px-3.5 py-1.5 text-xs font-medium border cursor-pointer transition-colors',
                   category === c
-                    ? 'bg-[var(--accent-primary)] text-[var(--text-on-accent)] border-[var(--accent-primary)]'
+                    ? 'text-[var(--text-on-accent)] border-transparent'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
                 )}
               >
+                {category === c && (
+                  <motion.span
+                    layoutId="blog-category-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 -z-10 rounded-full bg-[var(--accent-primary)]"
+                  />
+                )}
                 {c}
               </button>
             ))}
@@ -49,8 +58,15 @@ export function BlogListPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {posts.map((post) => (
-            <Card key={post.slug} variant="bento" className="flex flex-col justify-between gap-6">
+          {posts.map((post, idx) => (
+            <motion.div
+              key={post.slug}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, delay: idx * 0.05 }}
+              whileHover={{ y: -4 }}
+              className="arch-frame rounded-xl p-6 flex flex-col justify-between gap-6"
+            >
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                   <Badge variant="mono">{post.category}</Badge>
@@ -61,12 +77,12 @@ export function BlogListPage() {
               </div>
               <Link
                 to={`/blog/${post.slug}`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-secondary)] hover:text-[var(--text-primary)]"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent-primary)] hover:underline"
               >
                 Read article
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
-            </Card>
+            </motion.div>
           ))}
         </div>
       </div>

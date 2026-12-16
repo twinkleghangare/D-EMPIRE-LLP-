@@ -18,8 +18,9 @@ export interface LeadRecord {
 }
 
 export interface CreateLeadPayload {
+  clientRequestId?: string
   fullName: string
-  email: string
+  email?: string
   phone: string
   service: string
   budget?: string
@@ -30,21 +31,33 @@ export interface CreateLeadPayload {
   companyWebsite?: string
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000'
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000').replace(/\/$/, '')
 
 export async function submitLead(payload: CreateLeadPayload): Promise<{
   ok: boolean
   leadId?: string
   message: string
 }> {
-  const res = await fetch(`${API_BASE}/api/leads`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-  const data = (await res.json()) as { ok?: boolean; leadId?: string; message?: string; error?: string }
-  if (!res.ok) {
-    throw new Error(data.error || 'Could not submit enquiry. Please try again.')
+  let res: Response
+  try {
+    res = await fetch(`${API_BASE}/api/leads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  } catch {
+    throw new Error('Unable to reach the server right now. Please try again or email info@dempirellp.in.')
+  }
+
+  let data: { ok?: boolean; leadId?: string; message?: string; error?: string } | null = null
+  try {
+    data = (await res.json()) as { ok?: boolean; leadId?: string; message?: string; error?: string }
+  } catch {
+    // Non-JSON response
+  }
+
+  if (!res.ok || !data) {
+    throw new Error(data?.error || 'Could not submit enquiry. Please try again.')
   }
   return {
     ok: Boolean(data.ok),
